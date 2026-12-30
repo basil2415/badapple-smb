@@ -2,7 +2,10 @@
 local names={'right','left','down','up','start','select','b','a'}
 local function pad(m) local t={} for i=1,8 do t[names[i]]=(m & (1<<(i-1)))~=0 end return t end
 OUT=assert(io.open(os.getenv("BA_OUT"),"wb"))
-POLL=0
+-- The Mesen window starts the ROM a few frames before it loads the script (headless does not),
+-- so count from the console's frame number. The movie presses nothing that early.
+POLL=emu.getState()["frameCount"]-1
+assert(POLL<30, "script loaded too late to stay in step: reload the ROM")
 emu.addEventCallback(function()
   POLL=POLL+1
   local m=M[POLL+2] or {0,0}

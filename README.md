@@ -28,7 +28,7 @@ export SMB_ROM="/path/to/Super Mario Bros. (World).nes"
 V=/tmp/badapple/venv/bin/python
 $V build.py video.mp4                         # controller input into /tmp/badapple/out
 $V capture.py                                 # records /tmp/badapple/out/badapple.mp4
-$V replay.py                                  # live in the Mesen window (not yet tried)
+$V replay.py                                  # live in the Mesen window (windowed mode)
 $V -m unittest discover tests                 # about 10 minutes
 ```
 No ROM, video or music is included.
