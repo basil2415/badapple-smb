@@ -21,7 +21,7 @@ def run(script, frames, env={}, timeout=110):
         lua.write_text(table + (ROOT / "lua/common.lua").read_text() + script)
         home = str(TMP / "home")
         full = {**os.environ, **env, "BA_OUT": str(out), "HOME": home, "XDG_CONFIG_HOME": home,
-                "LD_PRELOAD": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6"}
+                "LD_PRELOAD": " ".join(filter(None, ["/usr/lib/x86_64-linux-gnu/libstdc++.so.6", env.get("BA_PRELOAD")]))}
         cmd = [str(TMP / "mesen/Mesen"), "--testrunner", f"--timeout={timeout}", *SWITCHES, str(lua), rom]
         p = subprocess.run(cmd, env=full, capture_output=True, timeout=timeout + 30)
         if p.returncode != 0 or not out.exists():

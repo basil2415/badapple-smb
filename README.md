@@ -37,12 +37,13 @@ No ROM, video or music is included.
 - The game runs at normal speed up to the bug; the code injection is shown at 4x.
 - The strip under the screen shows the controllers. During Bad Apple it shows only the first eight
   reads of each frame, as a sample of the data.
-- The picture is Mesen's screen. The published video's sound is Mesen's own, recorded live with
-  `recording/record.py` and put on the picture with `recording/splice.py`, which also cuts out three
-  short stalls in that recording. `capture.py` on its own rebuilds an approximation of the sound
-  (`ba/apu.py` for the game, the values written to the audio output for Bad Apple).
-- The two `recording/` scripts are one-offs: they name my laptop's audio device, and the stall
-  positions belong to that one recording.
+- The picture is Mesen's screen. The published video's sound is Mesen's own: `recording/record.py`
+  records it headless and `recording/splice.py` puts it on the picture. `capture.py` on its own
+  rebuilds an approximation of the sound (`ba/apu.py` for the game, the values written to the audio
+  output for Bad Apple).
+
+    python3 recording/record.py /tmp/badapple/out    # after build.py and capture.py
+    python3 recording/splice.py /tmp/badapple/out    # writes final.mp4 there
 
 ## Credits
 The run that reaches the bug is from [ratnes](https://github.com/mikolalysenko/ratnes) by Mikola

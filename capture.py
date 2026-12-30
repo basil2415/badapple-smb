@@ -34,7 +34,7 @@ emu.addMemoryCallback(function(a,v)
 end, emu.callbackType.write, 0x4000, 0x4017)
 emu.addEventCallback(function()
   if writes==0 then
-    if POLL<=%d then if POLL%%2==0 then shot(G) end
+    if POLL<=%d then shot(G)
     elseif POLL%%%d==0 then shot(F) end
     return
   end
@@ -80,14 +80,14 @@ def check_in_step(out, n):
 
 def soundtrack(out, game, fast, n):
     """Game music (synthesised from its sound chip writes), silence at 4x, then Bad Apple."""
-    fps = stream.FPS / 2
+    fps = stream.FPS
     log = np.fromfile(out / "apu", np.dtype([("cycle", "<u8"), ("addr", "<u2"), ("value", "u1")]))
     music = apu.render(log.tolist(), game / fps, RATE)
     music -= np.convolve(music, np.ones(2000, np.float32) / 2000, mode="same")   # remove the offset
     levels = np.frombuffer((out / "sound").read_bytes(), np.uint8)
     levels = levels[2 * player.SAMPLES:]   # two frames of silence cover the picture delay
     times = np.array(stream.source_times(n))
-    t = np.arange(int(n / fps * RATE)) / RATE
+    t = np.arange(int(n / (fps / 2) * RATE)) / RATE   # pictures are 30 a second
     held = np.clip(np.searchsorted(times, t, side="right") - 1, 0, None)
     apple = (levels[held].astype(np.float32) - 64) * 500
     pcm = np.concatenate([music * 70000, np.zeros(int(fast / fps * RATE), np.float32), apple])
@@ -102,7 +102,7 @@ def capture(outdir=None, timeout=3000):
     raw = (out / "movie.bin").read_bytes()
     frames = list(zip(raw[::2], raw[1::2]))
     names = ",".join('"%s"' % (out / name) for name in ("game", "fast", "shots", "sound", "apu"))
-    lua = (mesen.ROOT / "lua/play.lua").read_text() + HOOK % (names, HANDOVER, HANDOVER, 2 * SPEED, 2 * n + 3)
+    lua = (mesen.ROOT / "lua/play.lua").read_text() + HOOK % (names, HANDOVER, HANDOVER, SPEED, 2 * n + 3)
     mesen.run(lua, frames, env={"BA_STREAM": str(out / "stream.bin")}, timeout=timeout)
 
     game, fast, shots = (records(out / name) for name in ("game", "fast", "shots"))
@@ -115,7 +115,7 @@ def capture(outdir=None, timeout=3000):
 
     data = (out / "stream.bin").read_bytes()
     pressed = [frames[poll + 1] for poll, _ in game + fast]
-    pressed += [playback_buttons(data, 2 + 2 * p) for p in range(n)]
+    pressed += [b for p in range(n) for b in [playback_buttons(data, 2 + 2 * p)] * 2]
     (out / "strip.rgb").write_bytes(b"".join(overlay.strip(*b).tobytes() for b in pressed))
     (out / "marker.pgm").write_bytes(marker.pgm())
 
@@ -124,13 +124,13 @@ def capture(outdir=None, timeout=3000):
              f"[screen][3:v]overlay={MARKER[0]}:{MARKER[1]}:"
              f"enable='between(n,{len(game)},{len(game) + len(fast) - 1})'[marked];"
              f"[1:v]scale=768:120:flags=neighbor[pads];[marked][pads]vstack,format=yuv420p[v]")
-    fps = str(stream.FPS / 2)
+    fps = str(stream.FPS)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", fps, "-i", "-",
                     "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{overlay.W}x{overlay.H}", "-framerate", fps,
                     "-i", str(out / "strip.rgb"), "-i", str(out / "sound.wav"), "-i", str(out / "marker.pgm"),
                     "-filter_complex", graph, "-map", "[v]", "-map", "2:a",
                     "-c:v", "libx264", "-crf", "18", "-c:a", "aac", "-b:a", "160k", str(mp4)],
-                   input=b"".join(p for _, p in game + fast + shots), check=True)
+                   input=b"".join(p for _, p in game + fast + [s for s in shots for _ in range(2)]), check=True)
     (out / "strip.rgb").unlink()
     return mp4
 

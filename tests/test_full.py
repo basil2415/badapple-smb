@@ -50,7 +50,10 @@ class Full(unittest.TestCase):
         mp4 = capture.capture(self.out)
         seconds, has_video, has_audio = probe(mp4)
         self.assertTrue(has_video and has_audio)
-        game, fast = (n / (stream.FPS / 2) for n in capture.last_segments)
+        info = subprocess.run(["ffmpeg", "-i", str(mp4)], capture_output=True, text=True).stderr
+        self.assertAlmostEqual(float(re.search(r"([\d.]+) fps", info)[1]), 60.1, delta=.05)
+        self.assertGreater(capture.last_segments[0], 3400)        # every game frame up to the bug
+        game, fast = (n / stream.FPS for n in capture.last_segments)
         self.assertAlmostEqual(game, 57.4, delta=1)          # power-on to the bug, at normal speed
         self.assertTrue(1 < fast < 4, fast)                  # the code injection, at 4x
         self.assertAlmostEqual(seconds, game + fast + probe(self.src)[0], delta=1)
