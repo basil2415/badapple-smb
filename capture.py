@@ -56,7 +56,7 @@ def records(path):
 def playback_buttons(data, frame):
     """The first eight reads of a playback frame, as the two controllers' button bytes."""
     start = 4 * len(player.build()) + frame * ENTRIES
-    reads = data[start:start + 8]
+    reads = data[start:start + 16]          # the two ports alternate
     return [sum((b & 1) << (7 - i) for i, b in enumerate(reads[port::2])) for port in (0, 1)]
 
 def sent_levels(data, n):
@@ -90,7 +90,7 @@ def soundtrack(out, game, fast, n):
     t = np.arange(int(n / fps * RATE)) / RATE
     held = np.clip(np.searchsorted(times, t, side="right") - 1, 0, None)
     apple = (levels[held].astype(np.float32) - 64) * 500
-    pcm = np.concatenate([music * 30000, np.zeros(int(fast / fps * RATE), np.float32), apple])
+    pcm = np.concatenate([music * 70000, np.zeros(int(fast / fps * RATE), np.float32), apple])
     with wave.open(str(out / "sound.wav"), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
         w.writeframes(np.clip(pcm, -32767, 32767).astype("<i2").tobytes())

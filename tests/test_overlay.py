@@ -1,4 +1,6 @@
 import unittest
+import capture
+from asm import player
 from ba import overlay
 
 class Overlay(unittest.TestCase):
@@ -10,3 +12,8 @@ class Overlay(unittest.TestCase):
                     x, y = overlay.centre(port, other)
                     lit = tuple(strip[y, x]) == overlay.LIT
                     self.assertEqual(lit, port == 0 and other == bit, (bit, port, other))
+
+class PlaybackButtons(unittest.TestCase):
+    def test_each_controller_gets_eight_reads(self):
+        data = bytes(4 * len(player.build())) + bytes([1]) * 64
+        self.assertEqual(capture.playback_buttons(data, 0), [0xFF, 0xFF])
