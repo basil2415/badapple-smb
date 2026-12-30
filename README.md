@@ -14,8 +14,11 @@ Runs in Mesen 2.1.1; not tried on a real console.
 
 ## What "controller input" means here
 Once the player runs, it reads the ports about 1,700 times a frame and expects new data on **every**
-read (lines D0 and D1, the wires of a standard plus an expansion controller), without latching.
-A normal controller cannot do that. It takes an emulator script, as here, or custom hardware.
+read, without latching. A normal controller cannot do that. It takes an emulator script, as here, or
+custom hardware.
+
+**This version would not work on a real NES.** It uses data lines D0 and D1, and the US NES does not
+wire D1 to its controller ports. Everything shown is Mesen's emulation.
 
 ## Use
 Needs Linux x86_64 (tested on Ubuntu), Python 3, `ffmpeg`, `curl`, and your own ROM.
