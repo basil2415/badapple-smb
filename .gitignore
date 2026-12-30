@@ -1,0 +1,6 @@
+.superpowers/
+__pycache__/
+*.nes
+preview/
+*.mp4
+*.bin
